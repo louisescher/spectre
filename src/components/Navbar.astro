@@ -7,20 +7,20 @@ const path = Astro.url.pathname;
 <nav>
   <a class="site-title" href="/">{name}</a>
   <ul>
-    <li>
+    <!-- <li>
       <a href="/blog" class:list={{ active: path.startsWith('/blog') }}>Blog</a>
     </li>
     <li class="nav-separator">/</li>
     <li>
       <a href="/projects" class:list={{ active: path.startsWith('/projects') }}>Projects</a>
-    </li>
+    </li> -->
     <!-- <li class="nav-separator">/</li>
     <li>
       <a href="/calendar" class:list={{ active: path.startsWith('/calendar') }}>Calendar</a>
     </li> -->
-    <li class="nav-separator">/</li>
+    <!-- <li class="nav-separator">/</li> -->
     <li>
-      <input id="search" type="text" placeholder="Search (Ctrl+K)" />
+      <input id="search" type="text" placeholder="Search" />
       <div id="search-results"></div>
     </li>
   </ul>
