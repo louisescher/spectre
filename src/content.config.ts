@@ -6,6 +6,9 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+// Friendlier error than the default when a date is written wrong.
+const dateField = () => z.coerce.date({ error: "Write the date as YYYY-MM-DD, e.g. 2027-02-04" });
+
 const markdownFiles = (folder: string) =>
   glob({ base: `src/content/${folder}`, pattern: "**/[^_]*.md" });
 
@@ -14,7 +17,7 @@ const events = defineCollection({
   schema: z.object({
     title: z.string(),
     /** YYYY-MM-DD */
-    date: z.coerce.date(),
+    date: dateField(),
     /** Free text, e.g. "7:00–8:30 PM" */
     time: z.string().optional(),
     location: z.string(),
@@ -35,7 +38,7 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     /** YYYY-MM-DD */
-    date: z.coerce.date(),
+    date: dateField(),
     description: z.string(),
     author: z.string().optional(),
     tags: z.array(z.string()).default([]),

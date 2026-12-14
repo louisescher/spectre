@@ -176,7 +176,7 @@ anything. After the event, add `slides:` or `recording:` links to build a meetin
 
 **Rules that trip people up:**
 
-- Dates are `YYYY-MM-DD` (e.g. `2027-02-04`), with no quotes.
+- Dates are `YYYY-MM-DD` (e.g. `2027-02-04`).
 - Put text in "double quotes", especially if it contains a colon (`:`).
 - Files whose names start with `_` are ignored. That's how the template stays hidden.
 - To hide an event without deleting it, add `draft: true`.
@@ -418,7 +418,7 @@ minute and refresh the site (Ctrl+Shift+R / Cmd+Shift+R).
 **The build failed (red X).** Click the failed run, then the red step, and read the error. It usually
 names the file and the problem:
 
-- `date: Invalid date`: write dates as `2027-02-04`.
+- `Write the date as YYYY-MM-DD`: fix the `date:` line, e.g. `date: 2027-02-04`.
 - `title: Required` (or another field): a required field is missing or misspelled.
 - `Invalid URL`: links must start with `https://`.
 - YAML errors: usually a missing quote, or a colon inside text without quotes around it.
