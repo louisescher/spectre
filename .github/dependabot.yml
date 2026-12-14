@@ -1,0 +1,19 @@
+# Opens a pull request once a month when Astro or a GitHub Action has an update.
+# If the pull request's build check is green, it is safe to merge.
+# See README, "Keeping the site up to date".
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

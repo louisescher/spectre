@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EventCard from "../../components/EventCard.astro";
+import Icon from "../../components/Icon.astro";
+import { SITE } from "../../config";
+import { getEvents } from "../../lib/utils";
+
+const { upcoming, past } = await getEvents();
+---
+
+<BaseLayout
+  title="Events"
+  description="Upcoming meetings, workshops and CTF events from the BYU Cybersecurity Student Association, plus an archive of past meetings and slides."
+>
+  <div class="container">
+    <header class="page-header">
+      <h1>Events</h1>
+      <p class="lead">
+        Meetings, workshops and competitions. Every event is free and open to all BYU students,
+        whatever your major.
+      </p>
+      {
+        SITE.links.calendar && (
+          <p>
+            <a href={SITE.links.calendar} class="cal-link">
+              <Icon name="calendar" /> View the club calendar
+            </a>
+          </p>
+        )
+      }
+    </header>
+
+    <section class="section" aria-labelledby="upcoming">
+      <h2 id="upcoming">Upcoming</h2>
+      {
+        upcoming.length > 0 ? (
+          <div class="grid">
+            {upcoming.map((event) => (
+              <EventCard event={event} />
+            ))}
+          </div>
+        ) : (
+          <p class="card">
+            Nothing scheduled yet. Check our <a href={SITE.links.discord}>Discord</a> for announcements.
+          </p>
+        )
+      }
+    </section>
+
+    <section class="section" aria-labelledby="past">
+      <h2 id="past">Past events</h2>
+      <p class="muted">Missed a meeting? Slides and recordings are linked where we have them.</p>
+      {
+        past.length > 0 ? (
+          <div class="grid">
+            {past.map((event) => (
+              <EventCard event={event} archive />
+            ))}
+          </div>
+        ) : (
+          <p class="muted">No past events yet.</p>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .cal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+</style>

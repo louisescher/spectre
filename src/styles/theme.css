@@ -1,0 +1,46 @@
+/*
+ * ==========================================================
+ *  CLUB COLORS: placeholders. Swap these for your own.
+ * ==========================================================
+ *  The site follows each visitor's light/dark setting, so every
+ *  color is set twice: once for light mode, once for dark mode.
+ *
+ *  Keep text readable: check pairs at https://webaim.org/resources/contrastchecker/
+ *  (aim for 4.5:1 or higher for text).
+ *  Avoid BYU's official colors and marks unless BYU's student club
+ *  branding rules allow it.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Light mode ---- */
+  --color-bg: #ffffff;           /* page background */
+  --color-surface: #f3f5fa;      /* cards, footer */
+  --color-text: #161a23;         /* main text */
+  --color-text-muted: #4a5363;   /* dates, secondary text */
+  --color-border: #d7dce6;       /* lines around cards */
+  --color-primary: #3445c9;      /* links, buttons */
+  --color-primary-hover: #26339a;
+  --color-on-primary: #ffffff;   /* text on primary buttons */
+  --color-accent: #0a6f6a;       /* tags, small highlights */
+  --color-accent-soft: #e0f2f1;  /* background behind tags */
+  --color-code-bg: #f6f8fa;      /* inline code background */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* ---- Dark mode ---- */
+    --color-bg: #0e1117;
+    --color-surface: #161b24;
+    --color-text: #e7eaf0;
+    --color-text-muted: #a5aebd;
+    --color-border: #2b3240;
+    --color-primary: #93a1ff;
+    --color-primary-hover: #b5beff;
+    --color-on-primary: #0e1117;
+    --color-accent: #6fd8cf;
+    --color-accent-soft: #12302e;
+    --color-code-bg: #1c222d;
+  }
+}

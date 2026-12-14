@@ -1,0 +1,101 @@
+---
+// Every page uses this layout: <head> tags for SEO and link previews,
+// the header, the footer and the security policy.
+import "../styles/theme.css";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE } from "../config";
+import { url } from "../lib/utils";
+
+interface Props {
+  /** Page title. " | BYU Cybersecurity Student Association" is added automatically. */
+  title?: string;
+  /** About 150 characters, written for search results. */
+  description?: string;
+  /** Social preview image path in /public, e.g. "/og-default.png". */
+  image?: string;
+  type?: "website" | "article";
+  publishedTime?: Date;
+  /** Extra structured data (schema.org) for search engines. */
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = SITE.ogImage,
+  type = "website",
+  publishedTime,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} (${SITE.shortName}) | BYU cybersecurity club`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(url(image), Astro.site).href;
+
+// Content Security Policy: the browser refuses any script, and any file from
+// another site except images. If you ever add a script or embed on purpose,
+// update this policy (see README, "Adding a script or embed").
+const csp = [
+  "default-src 'self'",
+  "script-src 'none'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https:",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={url("/sitemap.xml")} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1117" media="(prefers-color-scheme: dark)" />
+
+    <!-- Open Graph (Facebook, Discord, Slack, iMessage, LinkedIn) -->
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title ? `${title} | ${SITE.shortName}` : SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={SITE.name} />
+    <meta property="og:locale" content="en_US" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ? `${title} | ${SITE.shortName}` : SITE.name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={SITE.name} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

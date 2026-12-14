@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE } from "../../config";
+import { formatDate, isoDate, slugify, url } from "../../lib/utils";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, date, description, author, tags } = post.data;
+const { Content } = await render(post);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: title,
+  description,
+  datePublished: isoDate(date),
+  author: { "@type": author ? "Person" : "Organization", name: author ?? SITE.name },
+  publisher: { "@type": "Organization", name: SITE.name },
+};
+---
+
+<BaseLayout title={title} description={description} type="article" publishedTime={date} jsonLd={jsonLd}>
+  <article class="container narrow">
+    <header class="page-header">
+      <p><a href={url("/blog/")}>← All posts</a></p>
+      <h1>{title}</h1>
+      <p class="muted">
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        {author && <span> · by {author}</span>}
+      </p>
+      {
+        tags.length > 0 && (
+          <ul class="tag-list" aria-label="Tags">
+            {tags.map((tag) => (
+              <li>
+                <a class="tag" href={url(`/blog/tags/${slugify(tag)}/`)}>
+                  {tag}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+    <div class="prose section">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

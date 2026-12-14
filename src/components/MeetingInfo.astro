@@ -1,0 +1,40 @@
+---
+import Icon from "./Icon.astro";
+import { SITE } from "../config";
+---
+
+<div class="card meeting">
+  <h2 class="heading">Weekly meeting</h2>
+  <ul>
+    <li><Icon name="calendar" /><span>{SITE.meeting.day}</span></li>
+    <li><Icon name="clock" /><span>{SITE.meeting.time}</span></li>
+    <li><Icon name="pin" /><span>{SITE.meeting.room}</span></li>
+  </ul>
+  {SITE.meeting.note && <p class="muted">{SITE.meeting.note}</p>}
+</div>
+
+<style>
+  .heading {
+    font-size: 1.2rem;
+    margin: 0 0 0.75rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+  }
+
+  li :global(.icon) {
+    color: var(--color-primary);
+  }
+</style>

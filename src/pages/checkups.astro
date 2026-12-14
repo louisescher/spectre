@@ -1,0 +1,48 @@
+---
+import { getEntry, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { SITE } from "../config";
+
+// The page text lives in src/content/pages/checkups.md
+const page = await getEntry("pages", "checkups");
+if (!page) throw new Error("Missing src/content/pages/checkups.md");
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description}>
+  <div class="container narrow">
+    <header class="page-header">
+      <p class="eyebrow"><Icon name="shield" /> A free service from BYU CSA</p>
+      <h1>{page.data.title}</h1>
+      <p class="lead">{page.data.description}</p>
+      <div class="button-row">
+        <a class="button large" href={SITE.links.checkupRequest}>Request a checkup</a>
+      </div>
+    </header>
+    <div class="prose section">
+      <Content />
+    </div>
+    <div class="card cta">
+      <h2>Ready when you are</h2>
+      <p>Send us your club's name and a few times that work for your officers. We'll take it from there.</p>
+      <a class="button large" href={SITE.links.checkupRequest}>Request a checkup</a>
+      <p class="muted">Or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-accent);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta h2 {
+    margin-top: 0;
+  }
+</style>

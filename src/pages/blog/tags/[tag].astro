@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PostCard from "../../../components/PostCard.astro";
+import { getPosts, slugify, url } from "../../../lib/utils";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag: slugify(tag) },
+    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Posts tagged "${tag}"`}
+  description={`BYU Cybersecurity Student Association blog posts tagged ${tag}.`}
+>
+  <div class="container narrow">
+    <header class="page-header">
+      <p><a href={url("/blog/")}>← All posts</a></p>
+      <h1>Posts tagged <span class="tag big">{tag}</span></h1>
+    </header>
+    <div class="section">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .big {
+    font-size: 0.8em;
+    vertical-align: middle;
+  }
+</style>

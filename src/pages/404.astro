@@ -1,39 +1,15 @@
 ---
-import Layout from '../layouts/Layout.astro'
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/utils";
 ---
 
-<Layout
-  title={"404"}
-  description={"This page could not be found."}
-	pagefindIgnore
->
-  <div class="notfound-container" slot="404">
-    <h1 class="text-glow">404</h1>
-    <p>This page could not be found.</p>
-    <a class="block-link" href="/">← Back to the homepage</a>
+<BaseLayout title="Page not found" description="This page doesn't exist." noindex>
+  <div class="container narrow page-header">
+    <h1>Page not found</h1>
+    <p class="lead">That page doesn't exist, or it moved.</p>
+    <div class="button-row">
+      <a class="button" href={url("/")}>Go home</a>
+      <a class="button secondary" href={url("/events/")}>See events</a>
+    </div>
   </div>
-</Layout>
-<style>
-  .notfound-container {
-    display: flex;
-    height: 80vh;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    text-align: center;
-    flex-direction: column;
-  }
-
-  .notfound-container h1 {
-    font-size: 4rem;
-    margin: 0;
-  }
-
-  .notfound-container p {
-    font-size: 1.25em;
-  }
-
-  .block-link {
-    margin-top: 1rem;
-  }
-</style>
+</BaseLayout>

@@ -1,0 +1,92 @@
+---
+import Icon from "./Icon.astro";
+import type { Event } from "../lib/utils";
+import { formatDate, isoDate, url } from "../lib/utils";
+
+interface Props {
+  event: Event;
+  headingLevel?: "h2" | "h3";
+  /** Show slides/recording links (for past events). */
+  archive?: boolean;
+}
+
+const { event, headingLevel = "h3", archive = false } = Astro.props;
+const { title, date, time, location, description, series, slides, recording } = event.data;
+const Heading = headingLevel;
+const href = url(`/events/${event.id}/`);
+---
+
+<article class="card event">
+  <p class="date">
+    <Icon name="calendar" size={18} />
+    <time datetime={isoDate(date)}>{formatDate(date, "medium")}</time>
+    {time && <span class="time">{time}</span>}
+  </p>
+  <Heading class="title"><a href={href}>{title}</a></Heading>
+  <p class="meta">
+    <Icon name="pin" size={18} />
+    <span>{location}</span>
+  </p>
+  {series && <p><span class="tag">{series}</span></p>}
+  <p>{description}</p>
+  {
+    archive && (slides || recording) && (
+      <p class="links">
+        {slides && <a href={slides}>Slides<span class="sr-only"> for {title}</span></a>}
+        {recording && <a href={recording}>Recording<span class="sr-only"> for {title}</span></a>}
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .event {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .date,
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .date {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .time {
+    white-space: nowrap;
+  }
+
+  .time::before {
+    content: "· ";
+  }
+
+  .title {
+    font-size: 1.2rem;
+    margin: 0.1rem 0 0.4rem;
+  }
+
+  .title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,10 @@
+<!--
+  PLACEHOLDER LOGO. Replace with the club's own logo, then update SITE.logo in src/config.ts.
+  Do not use BYU's logo, wordmark or cougar marks without checking BYU's rules for student clubs.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#3445c9"/>
+  <path d="M32 12c5 4 11 6 17 6v13c0 11-7.5 17.5-17 21c-9.5-3.5-17-10-17-21V18c6 0 12-2 17-6z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="29" r="4.5" fill="#fff"/>
+  <path d="M30 32h4l1.5 9h-7z" fill="#fff"/>
+</svg>

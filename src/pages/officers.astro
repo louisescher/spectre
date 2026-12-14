@@ -1,0 +1,28 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import OfficerCard from "../components/OfficerCard.astro";
+import { SITE } from "../config";
+
+const officers = (await getCollection("officers")).sort(
+  (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name),
+);
+---
+
+<BaseLayout
+  title="Officers"
+  description="Meet the student officers who run the BYU Cybersecurity Student Association, the BYU cybersecurity club."
+>
+  <div class="container">
+    <header class="page-header">
+      <h1>Officers</h1>
+      <p class="lead">
+        The students who run the club this year. Questions? Email us at{" "}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or ask in Discord.
+      </p>
+    </header>
+    <div class="grid section">
+      {officers.map((officer) => <OfficerCard officer={officer} />)}
+    </div>
+  </div>
+</BaseLayout>
