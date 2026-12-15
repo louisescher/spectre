@@ -33,6 +33,10 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} (${SITE.shortName}) | BYU cybersecurity club`;
+// Writes every "<" as its JSON escape code (still valid JSON), so text from an
+// event or post, such as a Discord event named "</script>…", can't end the
+// script tag early.
+const jsonLdText = jsonLd && JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(url(image), Astro.site).href;
 
@@ -88,7 +92,7 @@ const csp = [
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={SITE.name} />
 
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

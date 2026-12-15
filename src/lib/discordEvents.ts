@@ -68,19 +68,26 @@ async function addDiscordEvents(context: LoaderContext): Promise<void> {
       skipped++;
       continue;
     }
-    const entry = toEventEntry(event);
-    let id = entry.id;
-    // Don't replace a Markdown event that happens to have the same date and title.
-    if (context.store.has(id)) id = `${id}-discord`;
-    const data = await context.parseData({ id, data: entry.data });
-    await context.store.set({
-      id,
-      data,
-      body: entry.body,
-      rendered: await context.renderMarkdown(entry.body),
-      digest: context.generateDigest({ data, body: entry.body }),
-    });
-    added++;
+    // One event the site can't use is left out with a warning, instead of
+    // stopping the whole build (and with it every update to the site).
+    try {
+      const entry = toEventEntry(event);
+      let id = entry.id;
+      // Don't replace a Markdown event that happens to have the same date and title.
+      if (context.store.has(id)) id = `${id}-discord`;
+      const data = await context.parseData({ id, data: entry.data });
+      await context.store.set({
+        id,
+        data,
+        body: entry.body,
+        rendered: await context.renderMarkdown(entry.body),
+        digest: context.generateDigest({ data, body: entry.body }),
+      });
+      added++;
+    } catch (error) {
+      const reason = String((error as Error)?.message ?? error).replace(/\s+/g, " ");
+      logger.warn(`Skipped Discord event ${event.id}: ${reason.slice(0, 300)}`);
+    }
   }
   logger.info(
     `Added ${added} event${added === 1 ? "" : "s"} from Discord` +
@@ -99,7 +106,7 @@ export function toEventEntry(event: DiscordEvent) {
   const summary = shorten(firstParagraph.replace(/\s+/g, " ").trim(), 200);
   // The page shows the summary at the top, so the body holds the rest
   // (or the whole text if the summary had to be cut short).
-  const body = summary.endsWith("…") ? text : rest.join("\n\n").trim();
+  const body = withoutHtml(summary.endsWith("…") ? text : rest.join("\n\n").trim());
 
   return {
     id: `${day}-${slugify(event.name) || "event"}`,
@@ -150,6 +157,23 @@ function slugify(text: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+/**
+ * Anyone who can create a Discord event writes its description, so it must never
+ * reach the page as HTML. Markdown (**bold**, lists, > quotes, [links](https://…))
+ * still works.
+ * - A "<" that could start HTML (followed by a letter, "/", "!" or "?") becomes
+ *   "&lt;", which still shows as "<", so tags like <script>, <style> or <meta>
+ *   appear as plain text. "a < b", "<3" and links written <https://like.this>
+ *   are left alone. (Such a "<" inside `code` shows as "&lt;": a small price.)
+ * - A "---" or "+++" at the very start is escaped, so Astro doesn't read what
+ *   follows as frontmatter: bad YAML there would stop the build.
+ */
+export function withoutHtml(markdown: string): string {
+  return markdown
+    .replace(/<(?=[a-z/!?])(?!(?:https?|mailto):[^\s<>]*>)/gi, "&lt;")
+    .replace(/^(\s*)(---|\+\+\+)/, "$1\\$2");
 }
 
 function shorten(text: string, max: number): string {
