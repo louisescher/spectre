@@ -37,7 +37,9 @@ const year = new Date().getFullYear();
   <div class="container bottom muted">
     <p>
       © {year} {SITE.shortName}. No trackers, no cookies.{" "}
-      <a href={url("/checkups/")}>Free security checkups for BYU clubs</a>.
+      {SITE.showCheckups && (
+        <><a href={url("/checkups/")}>Free security checkups for BYU clubs</a>.</>
+      )}
     </p>
   </div>
 </footer>

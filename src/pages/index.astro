@@ -71,7 +71,7 @@ const jsonLd = {
     <h2 id="what-heading">What we do</h2>
     <div class="grid compact">
       {
-        SITE.highlights.map((item) => (
+        SITE.highlights.filter((item) => SITE.showCheckups || !item.checkups).map((item) => (
           <div class="card">
             <h3>{item.title}</h3>
             <p>{item.text}</p>
@@ -81,6 +81,7 @@ const jsonLd = {
     </div>
   </section>
 
+  {SITE.showCheckups && (
   <section class="section container" aria-labelledby="checkup-heading">
     <div class="card callout">
       <Icon name="shield" size={40} />
@@ -94,6 +95,7 @@ const jsonLd = {
       </div>
     </div>
   </section>
+  )}
 
   {
     latestPosts.length > 0 && (

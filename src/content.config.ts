@@ -5,6 +5,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { withDiscordEvents } from "./lib/discordEvents";
 
 // Friendlier error than the default when a date is written wrong.
 const dateField = () => z.coerce.date({ error: "Write the date as YYYY-MM-DD, e.g. 2027-02-04" });
@@ -12,8 +13,10 @@ const dateField = () => z.coerce.date({ error: "Write the date as YYYY-MM-DD, e.
 const markdownFiles = (folder: string) =>
   glob({ base: `src/content/${folder}`, pattern: "**/[^_]*.md" });
 
+// Events come from the Markdown files in src/content/events/ plus, when a bot
+// token is set, the Events tab of the club's Discord server (src/lib/discordEvents.ts).
 const events = defineCollection({
-  loader: markdownFiles("events"),
+  loader: withDiscordEvents(markdownFiles("events")),
   schema: z.object({
     title: z.string(),
     /** YYYY-MM-DD */

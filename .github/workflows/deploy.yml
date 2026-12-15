@@ -2,7 +2,8 @@
 #
 # Runs when:
 #   - someone pushes to the main (or master) branch: the site updates in about a minute
-#   - every night: so events that have passed move from "Upcoming" to "Past"
+#   - every 3 hours: picks up new or changed events from the Discord Events tab,
+#     and moves events that have passed from "Upcoming" to "Past"
 #   - someone opens a pull request: builds only, to check nothing is broken
 #   - you click "Run workflow" on the Actions tab
 #
@@ -15,7 +16,7 @@ on:
     branches: [main, master]
   pull_request:
   schedule:
-    - cron: "17 7 * * *" # 07:17 UTC = just after midnight in Provo
+    - cron: "17 1-22/3 * * *" # every 3 hours (01:17, 04:17, 07:17 … UTC); 07:17 UTC is just after midnight in Provo
   workflow_dispatch:
 
 permissions:
@@ -61,6 +62,9 @@ jobs:
           # Lets the site work at any address (org.github.io, a sub-folder, or a custom domain).
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Reads the Discord Events tab. Set it under Settings → Secrets and variables → Actions.
+          # If it's missing, the site builds without Discord events.
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
 
       - name: Upload the built site
         if: github.event_name != 'pull_request'

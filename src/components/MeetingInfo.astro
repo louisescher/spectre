@@ -4,19 +4,37 @@ import { SITE } from "../config";
 ---
 
 <div class="card meeting">
-  <h2 class="heading">Weekly meeting</h2>
-  <ul>
-    <li><Icon name="calendar" /><span>{SITE.meeting.day}</span></li>
-    <li><Icon name="clock" /><span>{SITE.meeting.time}</span></li>
-    <li><Icon name="pin" /><span>{SITE.meeting.room}</span></li>
-  </ul>
-  {SITE.meeting.note && <p class="muted">{SITE.meeting.note}</p>}
+  <h2 class="heading">{SITE.meetings.length === 1 ? "Weekly meeting" : "Weekly meetings"}</h2>
+  {
+    SITE.meetings.map((m) => (
+      <div class="one">
+        {m.name && <h3 class="name">{m.name}</h3>}
+        <ul>
+          <li><Icon name="calendar" /><span>{m.day}</span></li>
+          <li><Icon name="clock" /><span>{m.time}</span></li>
+          <li><Icon name="pin" /><span>{m.room}</span></li>
+        </ul>
+      </div>
+    ))
+  }
+  {SITE.meetingNote && <p class="muted">{SITE.meetingNote}</p>}
 </div>
 
 <style>
   .heading {
     font-size: 1.2rem;
     margin: 0 0 0.75rem;
+  }
+
+  .name {
+    font-size: 1rem;
+    margin: 0 0 0.4rem;
+    color: var(--color-accent);
+  }
+
+  .one + .one {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
   }
 
   ul {

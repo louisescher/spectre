@@ -18,6 +18,7 @@ text files. Change a file, save it to the `main` branch, and the live site updat
 2. [Where everything lives](#where-everything-lives)
 3. [Two ways to edit](#two-ways-to-edit)
 4. [Add an event](#add-an-event)
+   - [Events from Discord](#events-from-discord)
 5. [Add a blog post](#add-a-blog-post)
 6. [Change the officers](#change-the-officers)
 7. [Change meeting info, links and page text](#change-meeting-info-links-and-page-text)
@@ -38,14 +39,13 @@ also prints the ones left in `src/config.ts`.
 
 **In `src/config.ts`:**
 
-- [ ] `mission`: one-line mission statement
-- [ ] `meeting.day`, `meeting.time`, `meeting.room`
-- [ ] `email`: a club-owned contact address (not a personal one)
-- [ ] `links.mailingList`: mailing list sign-up link
-- [ ] `links.instagram`: Instagram profile link
-- [ ] `links.byuClubPage`: the club's official BYU (Brightspot) page
-- [ ] `links.checkupRequest`: a form link, or keep the `mailto:` link with the real email
-- [ ] Check that `links.discord` is a **non-expiring** invite and `links.calendar` still works
+- [x] `mission`: one-line mission statement
+- [x] `meetings`: name, day, time and room of each weekly meeting
+- [x] `email`: a club-owned contact address (not a personal one)
+- [x] `links.instagram`: Instagram profile link
+- [x] `links.byuClubPage`: the club's official BYU Clubs page (also the Join page sign-up)
+- [x] `links.checkupRequest`: a form link, or keep the `mailto:` link with the real email
+- [ ] Check that `links.discord` is a **non-expiring** invite
 
 **Images (in `public/`):**
 
@@ -55,7 +55,7 @@ also prints the ones left in `src/config.ts`.
 
 **Content:**
 
-- [ ] Delete or replace the sample files (their names start with `sample-` or contain `-sample-`)
+- [x] Delete or replace the sample files (their names start with `sample-` or contain `-sample-`)
   in `src/content/events/`, `src/content/blog/` and `src/content/officers/`
 - [ ] Answer "How do I become an officer?" in `src/content/pages/faq.md`
 - [ ] Optional: change the colors in `src/styles/theme.css`
@@ -171,7 +171,7 @@ Optional longer details for the event's own page.
 
 **How upcoming vs. past works:** the site compares each event's `date` with today's date in Provo.
 Events today or later appear under **Upcoming** (and the next three on the Home page); older ones move
-to **Past events**. The site rebuilds itself every night so this stays correct even if nobody edits
+to **Past events**. The site rebuilds itself every 3 hours so this stays correct even if nobody edits
 anything. After the event, add `slides:` or `recording:` links to build a meeting archive.
 
 **Rules that trip people up:**
@@ -180,6 +180,68 @@ anything. After the event, add `slides:` or `recording:` links to build a meetin
 - Put text in "double quotes", especially if it contains a colon (`:`).
 - Files whose names start with `_` are ignored. That's how the template stays hidden.
 - To hide an event without deleting it, add `draft: true`.
+
+---
+
+## Events from Discord
+
+Events you create in the **Events** tab of the club Discord show up on the site automatically, next to
+the Markdown events above. Nothing to copy over: make the event in Discord and the site picks it up
+within about 3 hours (or right away if you run the workflow by hand: **Actions → Deploy to GitHub
+Pages → Run workflow**).
+
+What the site shows for each Discord event:
+
+- **Title, date and time** (in Provo time). A Discord event with no end time shows just the start.
+- **Location:** for a "Somewhere else" event, the location you typed; for a voice or stage channel
+  event, "On Discord (voice channel)".
+- **Description:** the first paragraph on the event card; the full description on the event's page
+  (Discord formatting such as **bold** and lists carries over).
+- A **View on Discord** button that opens the event, so people can click "Interested".
+
+Discord only lists events that haven't finished, so a Discord event drops off the site once it's over.
+For a meeting archive with slides and recordings, use a Markdown event instead. Canceled events are
+hidden.
+
+**Recurring events are hidden too.** Anything set to repeat in Discord (Emphasis Meetings, Cyber
+Kickstart, Snack and Study, ...) is left off the site so it doesn't crowd out one-time events; the
+"Weekly meetings" card covers the regular schedule (`meetings` in `src/config.ts`). A one-time
+special session, made as its own non-repeating event, shows up as normal. Events posted by partner
+clubs on the same server (WiCyS, the network engineering club) show up like any other event.
+
+### One-time setup: the Discord bot
+
+Discord only shares a server's events with a bot that's in the server, so the site uses a small
+read-only bot. A server admin does this once:
+
+1. Go to <https://discord.com/developers/applications> → **New Application**. Name it e.g.
+   "BYU CSA Website".
+2. **Bot** tab → **Reset Token** → copy the token. Treat it like a password: never paste it into a
+   file in this repo, a chat or a Discord channel.
+3. **OAuth2** tab → **OAuth2 URL Generator** → tick **bot** only. Leave every permission unticked.
+   Open the generated link and add the bot to the club server. It needs no role, can't post, and
+   only sees channels that `@everyone` can see.
+4. On GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**.
+   Name: `DISCORD_BOT_TOKEN`. Value: the token from step 2.
+5. **Actions → Deploy to GitHub Pages → Run workflow**. In the run's "Build the site" step you should
+   see `Added N events from Discord.`
+
+The site finds the server through the invite in `links.discord` in `src/config.ts`. If that invite
+ever stops working, also set `discordServerId` there (Discord: Settings → Advanced → Developer Mode,
+then right-click the server icon → **Copy Server ID**).
+
+**If the token leaks** (pasted somewhere public by mistake): Developer Portal → Bot → **Reset Token**,
+then update the GitHub secret. The bot can only read, but reset it anyway.
+
+**To see Discord events while previewing on your computer** (optional), start the preview like this
+in PowerShell, with the real token in place of `paste-token-here`:
+
+```powershell
+$env:DISCORD_BOT_TOKEN = "paste-token-here"; npm run dev
+```
+
+Without the token, the preview just shows the Markdown events. If Discord is down or the token is
+wrong, the site still builds and publishes; the build log shows a warning saying why.
 
 ---
 
@@ -252,7 +314,8 @@ Ask each officer before posting their photo, email or other details.
   `src/config.ts`. Change only the text inside the quotes and keep the commas.
 - **Header menu:** `NAV` at the bottom of `src/config.ts`.
 - **Club checkups page:** `src/content/pages/checkups.md`. The "Request a checkup" buttons use
-  `links.checkupRequest` in `src/config.ts`.
+  `links.checkupRequest` in `src/config.ts`. The page and every link to it are hidden while
+  `showCheckups` at the top of `src/config.ts` is `false`; set it to `true` to bring them back.
 - **FAQ on the Join page:** `src/content/pages/faq.md`. Each question starts with `### `.
 
 ---
@@ -292,7 +355,7 @@ a link. Replace it with your own 1200 × 630 PNG (Canva and Figma have templates
    CSS, and publishes it with the official `actions/deploy-pages` action.
 3. About a minute later the live site updates. Progress shows on the repo's **Actions** tab.
 
-It also runs every night (to move past events) and on every pull request (to check the build, without
+It also runs every 3 hours (to pick up Discord events and move past events) and on every pull request (to check the build, without
 publishing). You can run it by hand: **Actions → Deploy to GitHub Pages → Run workflow**.
 
 > This repo's default branch is currently `master`. The workflow publishes from either `main` or
@@ -426,13 +489,13 @@ names the file and the problem:
 Fix the file and push again. The live site keeps the last good version until a build succeeds.
 
 **An event is in the wrong section.** Check its `date`. Past/upcoming is decided when the site is
-built: it rebuilds nightly, or run the workflow by hand.
+built: it rebuilds every 3 hours, or run the workflow by hand.
 
 **"Branch is not allowed to deploy to github-pages due to environment protection rules."** Settings →
 Environments → **github-pages** → Deployment branches: add the branch you publish from (`main` or `master`).
 This often happens right after renaming the default branch.
 
-**The nightly rebuild stopped.** GitHub pauses scheduled workflows after 60 days with no commits
+**The scheduled rebuild stopped.** GitHub pauses scheduled workflows after 60 days with no commits
 (e.g. over the summer). Re-enable it on the Actions tab, or just push any change.
 
 ---

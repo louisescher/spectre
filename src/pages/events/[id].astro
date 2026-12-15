@@ -58,7 +58,11 @@ const jsonLd = {
       {
         (slides || recording || link) && (
           <div class="button-row">
-            {link && <a class="button" href={link}>Event link</a>}
+            {link && (
+              <a class="button" href={link}>
+                {link.startsWith("https://discord.com/events/") ? "View on Discord" : "Event link"}
+              </a>
+            )}
             {slides && <a class="button secondary" href={slides}>Slides</a>}
             {recording && <a class="button secondary" href={recording}>Recording</a>}
           </div>

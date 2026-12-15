@@ -12,13 +12,14 @@ const Faq = faq ? (await render(faq)).Content : null;
 
 <BaseLayout
   title="Join"
-  description="How to join the BYU Cybersecurity Student Association: join our Discord, get on the mailing list, and come to a meeting. Free, open to all majors."
+  description="How to join the BYU Cybersecurity Student Association: join our Discord, sign up on BYU Clubs, and come to a meeting. Meetings are free and open to all majors."
 >
   <div class="container narrow">
     <header class="page-header">
       <h1>Join BYU CSA</h1>
       <p class="lead">
-        No dues, no application, no experience needed. Whatever your major, three steps and you're in.
+        No application, no experience needed, and meetings are free. Whatever your major, three steps and
+        you're in.
       </p>
     </header>
 
@@ -29,9 +30,9 @@ const Faq = faq ? (await render(faq)).Content : null;
         <a class="button large" href={SITE.links.discord}><Icon name="discord" /> Join the Discord</a>
       </li>
       <li class="card">
-        <h2>Get on the mailing list</h2>
-        <p>A short email before each event. Unsubscribe any time.</p>
-        <a class="button large" href={SITE.links.mailingList}><Icon name="mail" /> Sign up for email</a>
+        <h2>Sign up on BYU Clubs</h2>
+        <p>Register as a member on BYU's official clubs site, where you'll also find the club's official information.</p>
+        <a class="button large" href={SITE.links.byuClubPage}>Sign up on BYU Clubs</a>
       </li>
       <li class="card">
         <h2>Show up to a meeting</h2>

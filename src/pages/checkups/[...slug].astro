@@ -1,10 +1,18 @@
 ---
 import { getEntry, render } from "astro:content";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Icon from "../components/Icon.astro";
-import { SITE } from "../config";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { SITE } from "../../config";
 
 // The page text lives in src/content/pages/checkups.md
+//
+// This page is only built when `showCheckups` is true in src/config.ts.
+// (That's why the file is named [...slug].astro: it lets the switch turn
+// the /checkups/ page on and off. It still lives at /checkups/.)
+export function getStaticPaths() {
+  return SITE.showCheckups ? [{ params: { slug: undefined } }] : [];
+}
+
 const page = await getEntry("pages", "checkups");
 if (!page) throw new Error("Missing src/content/pages/checkups.md");
 const { Content } = await render(page);

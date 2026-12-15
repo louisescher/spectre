@@ -15,6 +15,16 @@
  */
 
 export const SITE = {
+  /**
+   * Club checkups service. Set to true to show the /checkups/ page and every
+   * link to it (header menu, home page section and card, footer).
+   * Set to false to hide them all; the page text in
+   * src/content/pages/checkups.md is kept either way.
+   * When turning it back on, you may also want to mention checkups in the
+   * "Does it cost anything?" answer in src/content/pages/faq.md.
+   */
+  showCheckups: false,
+
   /** Full club name. Used in page titles and search results. Keep "BYU" and "Cybersecurity" in it for SEO. */
   name: "BYU Cybersecurity Student Association",
 
@@ -23,7 +33,7 @@ export const SITE = {
 
   /** One-line mission statement shown at the top of the home page. */
   mission:
-    "TODO: One-line mission. Example: We help BYU students of every major learn to protect systems, people and data.",
+    "Hands-on, multi-disciplinary opportunities for BYU students to build practical skills, make friends, and prepare for careers in cybersecurity.",
 
   /** Default description for search engines and link previews (about 150 characters). */
   description:
@@ -36,13 +46,17 @@ export const SITE = {
    */
   url: "https://byu-csa.github.io",
 
-  /** Regular meeting details shown on the Home and Join pages. */
-  meeting: {
-    day: "TODO: Day (e.g. Thursdays)",
-    time: "TODO: Time (e.g. 7:00–8:00 PM)",
-    room: "TODO: Room (e.g. TMCB 1170)",
-    note: "During fall and winter semesters. Everyone is welcome; no experience needed.",
-  },
+  /**
+   * Regular weekly meetings shown on the Home and Join pages.
+   * Add, remove or reorder meetings by copying a { ... } block. Keep the commas.
+   */
+  meetings: [
+    { name: "Emphasis Meetings", day: "Tuesdays", time: "7:00–8:30 PM", room: "CTB 365" },
+    { name: "Cyber Kickstart", day: "Fridays", time: "5:00–6:00 PM", room: "CTB 365" },
+  ],
+
+  /** Shown under the meetings. Set to "" to hide. */
+  meetingNote: "During fall and winter semesters. Everyone is welcome; no experience needed.",
 
   /**
    * Club logo. Replace /public/logo-placeholder.svg with your logo and update `src`.
@@ -57,26 +71,31 @@ export const SITE = {
   /** Image shown when a page is shared on Discord, Slack, iMessage etc. 1200×630 PNG in /public. */
   ogImage: "/og-default.png",
 
+  /**
+   * Discord server ID, used to show events from the server's Events tab.
+   * Leave "" to look it up from links.discord. Only needed if that invite
+   * stops working. See "Discord events" in README.md.
+   */
+  discordServerId: "",
+
   /** Main contact email. */
-  email: "TODO-csa@example.com",
+  email: "cybersec_assoc@byu.edu",
 
   /** Links used across the site. */
   links: {
     discord: "https://discord.gg/QNtYkyHUKR",
-    mailingList: "https://example.com/TODO-mailing-list-signup",
-    instagram: "https://www.instagram.com/TODO-handle/",
+    instagram: "https://www.instagram.com/byucsa/",
     github: "https://github.com/BYU-CSA",
-    /** The club's official page on BYU's site (Brightspot). */
-    byuClubPage: "https://example.com/TODO-byu-club-page",
+    /** The club's official page on BYU Clubs, where members sign up. Used on the Join page and in the footer. */
+    byuClubPage: "https://clubs.byu.edu/link/club/18295873486205398",
     /** Optional public calendar. Set to "" to hide the link. */
-    calendar:
-      "https://outlook.office365.com/owa/calendar/d9d0a06cc39c4e2f9eac7e25a153a9e0@byu.edu/45a4cd717203455aa2ecc08e999b0d9b14049975366267294534/calendar.html",
+    calendar: "",
     /**
      * Where clubs request a security checkup: a form link (Google Form,
      * Qualtrics, Microsoft Form) or a mailto: link.
      */
     checkupRequest:
-      "mailto:TODO-csa@example.com?subject=Security%20checkup%20request",
+      "mailto:cybersec_assoc@byu.edu?subject=Security%20checkup%20request",
   },
 
   /** "What we do" cards on the home page. Add, remove or reword freely. */
@@ -95,6 +114,8 @@ export const SITE = {
     },
     {
       title: "Service to BYU clubs",
+      /** Only shown when showCheckups is true. */
+      checkups: true,
       text: "Free 30-minute security checkups that help other student clubs lock down their accounts.",
     },
   ],
@@ -105,5 +126,6 @@ export const NAV = [
   { label: "Events", href: "/events/" },
   { label: "Blog", href: "/blog/" },
   { label: "Officers", href: "/officers/" },
-  { label: "Checkups", href: "/checkups/" },
-];
+  // Only shown when showCheckups is true.
+  { label: "Checkups", href: "/checkups/", checkups: true },
+].filter((item) => SITE.showCheckups || !item.checkups);
