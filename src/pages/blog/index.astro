@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import { getPosts, slugify, url } from "../../lib/utils";
+
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+
+<BaseLayout
+  title="Blog"
+  description="Event recaps, CTF writeups and how-to guides from members of the BYU Cybersecurity Student Association."
+>
+  <div class="container narrow">
+    <header class="page-header">
+      <h1>Blog</h1>
+      <p class="lead">Event recaps, CTF writeups and how-to guides written by club members.</p>
+      {
+        tags.length > 0 && (
+          <nav aria-label="Browse by tag">
+            <ul class="tag-list">
+              {tags.map((tag) => (
+                <li>
+                  <a class="tag" href={url(`/blog/tags/${slugify(tag)}/`)}>
+                    {tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </header>
+    <div class="section">
+      {posts.length > 0 ? posts.map((post) => <PostCard post={post} />) : <p>No posts yet.</p>}
+    </div>
+  </div>
+</BaseLayout>

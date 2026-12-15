@@ -1,0 +1,67 @@
+---
+import type { Post } from "../lib/utils";
+import { formatDate, isoDate, slugify, url } from "../lib/utils";
+
+interface Props {
+  post: Post;
+  headingLevel?: "h2" | "h3";
+}
+
+const { post, headingLevel = "h2" } = Astro.props;
+const { title, date, description, tags } = post.data;
+const Heading = headingLevel;
+---
+
+<article class="post">
+  <p class="muted date"><time datetime={isoDate(date)}>{formatDate(date, "short")}</time></p>
+  <Heading class="title"><a href={url(`/blog/${post.id}/`)}>{title}</a></Heading>
+  <p>{description}</p>
+  {
+    tags.length > 0 && (
+      <ul class="tag-list" aria-label="Tags">
+        {tags.map((tag) => (
+          <li>
+            <a class="tag" href={url(`/blog/tags/${slugify(tag)}/`)}>
+              {tag}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .post {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .post:first-child {
+    padding-top: 0;
+  }
+
+  .date {
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .title {
+    font-size: 1.3rem;
+    margin: 0 0 0.4rem;
+  }
+
+  .title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  p {
+    margin-bottom: 0.25rem;
+  }
+</style>

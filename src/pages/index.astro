@@ -1,117 +1,175 @@
 ---
-import '../styles/index.css';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EventCard from "../components/EventCard.astro";
+import MeetingInfo from "../components/MeetingInfo.astro";
+import PostCard from "../components/PostCard.astro";
+import Icon from "../components/Icon.astro";
+import { SITE } from "../config";
+import { getEvents, getPosts, url } from "../lib/utils";
 
-import ProfilePicture from '../assets/pfp.png';
+const { upcoming } = await getEvents();
+const nextEvents = upcoming.slice(0, 3);
+const latestPosts = (await getPosts()).slice(0, 2);
 
-import Card from '../components/Card.astro';
-import Layout from '../layouts/Layout.astro';
-import ImageGlow from '../components/ImageGlow.astro';
-import Icon from '../components/Icon.astro';
-import Image from 'astro/components/Image.astro';
-import { getCollection } from 'astro:content';
-import { getEntry } from 'astro:content';
-import { render } from 'astro:content';
-import { name, openGraph } from 'spectre:globals';
-
-const [posts, projects, about, quickInfo, socials] = await Promise.all([
-	getCollection('posts', (post) => post.data.draft !== true),
-	getCollection('projects'),
-	getEntry('other', 'about'),
-	getCollection('quickInfo'),
-	getCollection('socials')
-]);
-
-// biome-ignore lint/style/noNonNullAssertion: Should always be defined.
-const { Content: About } = await render(about!);
+// Tells search engines who the club is and where to find it elsewhere.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  alternateName: [SITE.shortName, "BYU cybersecurity club"],
+  url: Astro.site?.href,
+  logo: new URL(url(SITE.logo.src), Astro.site).href,
+  sameAs: [SITE.links.github, SITE.links.instagram, SITE.links.byuClubPage].filter(
+    (link) => !link.includes("TODO"),
+  ),
+  parentOrganization: { "@type": "CollegeOrUniversity", name: "Brigham Young University" },
+};
 ---
 
-<Layout
-	title={openGraph.home.title || name}
-	description={openGraph.home.description}
-	pagefindIgnore
->
-	<div class="layout-grid-left" slot="left">
-		<Card class="flex-col-card">
-			<Image quality={100} width={180} height={180} src={ProfilePicture} alt="BYU Cyberia Logo" loading='eager' />
-			<h2>{name}</h2>
-			<ul class="overview-list">
-				{quickInfo.map((info) => (
-					<li>
-						<Icon type={info.data.icon.type} name={info.data.icon.name as any} width={24} height={24} class='glow-icon' />
-						<span>{info.data.text}</span>
-					</li>
-				))}
-			</ul>
-			<ul class="overview-list">
-				{socials.map((item) => (
-					<li>
-						<a href={item.data.link} class="socials-link">
-							<Icon type={item.data.icon.type} name={item.data.icon.name as any} width={24} height={24} class='glow-icon' />
-							<span>{item.data.text}</span>
-						</a>
-					</li>
-				))}
-			</ul>
-		</Card>
-		<Card>
-			<div class="header-container">
-				<Icon type='lucide' name="user" width={24} height={24} class='glow-icon' />
-				<h2>About Us</h2>
-			</div>
-			<div class="prose">
-				<About />
-			</div>
-		</Card>
-	</div>
-	<div class="layout-grid-right" slot="right">
-		<Card>
-			<div class="header-container">
-				<Icon type='lucide' name="calendar" width={24} height={24} class='glow-icon'/>
-				<h2>Calendar</h2>
-			</div>
-			<div class="content-container">
-				<iframe title="CSA Calendar" height={800} src="https://outlook.office365.com/owa/calendar/d9d0a06cc39c4e2f9eac7e25a153a9e0@byu.edu/45a4cd717203455aa2ecc08e999b0d9b14049975366267294534/calendar.html"></iframe>
-			</div>
-		</Card>
-		<!-- <Card>
-			<div class="header-container">
-				<Icon type='lucide' name="rss" width={24} height={24} class='glow-icon' />
-				<h2>Latest Posts</h2>
-			</div>
-			<div class="content-container">
-				{posts.sort((a, b) => b.data.createdAt.getTime() - a.data.createdAt.getTime()).slice(0, 2).map((post) => (
-					<a href={`/blog/${post.id}`} class="post-container">
-						<div class="post-header">
-							<h3>{post.data.title}</h3>
-							<span class="post-date">{post.data.createdAt.toLocaleDateString()}</span>
-						</div>
-						<span>{post.data.description}</span>
-					</a>
-				))}
-			</div>
-		</Card>
-		<Card>
-			<div class="header-container">
-				<Icon type='lucide' name="folder-git" width={24} height={24} class='glow-icon' />
-				<h2>Latest Projects</h2>
-			</div>
-			<div class="content-container">
-				{projects.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 2).map((project) => (
-					<a href={`/projects/${project.id}`} class="post-container">
-						<div class="post-header">
-							<h3>{project.data.title}</h3>
-							<span class="post-date">{project.data.date.toLocaleDateString()}</span>
-						</div>
-						<span>{project.data.description}</span>
-					</a>
-				))}
-			</div>
-		</Card> -->
-	</div>
-</Layout>
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">The BYU cybersecurity club</p>
+        <h1>{SITE.name}</h1>
+        <p class="lead">{SITE.mission}</p>
+        <p class="lead">
+          Open to every major: IS, CS, IT, cyber, and anyone curious. No experience needed.
+        </p>
+        <div class="button-row">
+          <a class="button large" href={url("/join/")}>
+            Join the club <Icon name="arrow" />
+          </a>
+          <a class="button large secondary" href={url("/events/")}>See events</a>
+        </div>
+      </div>
+      <MeetingInfo />
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="upcoming-heading">
+    <div class="section-head">
+      <h2 id="upcoming-heading">Upcoming events</h2>
+      <a href={url("/events/")}>All events<span class="sr-only"> and past meetings</span></a>
+    </div>
+    {
+      nextEvents.length > 0 ? (
+        <div class="grid">
+          {nextEvents.map((event) => (
+            <EventCard event={event} />
+          ))}
+        </div>
+      ) : (
+        <p class="card">
+          No upcoming events are posted yet. Join our <a href={SITE.links.discord}>Discord</a> for the latest.
+        </p>
+      )
+    }
+  </section>
+
+  <section class="section container" aria-labelledby="what-heading">
+    <h2 id="what-heading">What we do</h2>
+    <div class="grid compact">
+      {
+        SITE.highlights.filter((item) => SITE.showCheckups || !item.checkups).map((item) => (
+          <div class="card">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  {SITE.showCheckups && (
+  <section class="section container" aria-labelledby="checkup-heading">
+    <div class="card callout">
+      <Icon name="shield" size={40} />
+      <div>
+        <h2 id="checkup-heading">Run a BYU student club?</h2>
+        <p>
+          Our volunteers offer a free 30-minute security checkup for your club's accounts: two-factor
+          authentication, shared passwords, and access for past officers.
+        </p>
+        <a class="button" href={url("/checkups/")}>Learn about club checkups</a>
+      </div>
+    </div>
+  </section>
+  )}
+
+  {
+    latestPosts.length > 0 && (
+      <section class="section container" aria-labelledby="blog-heading">
+        <div class="section-head">
+          <h2 id="blog-heading">From the blog</h2>
+          <a href={url("/blog/")}>All posts</a>
+        </div>
+        <div class="narrow">
+          {latestPosts.map((post) => (
+            <PostCard post={post} headingLevel="h3" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
 
 <style>
-iframe {
-  filter: invert(1) hue-rotate(180deg);
+  .hero {
+    padding-block: 3rem 1rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (min-width: 52rem) {
+    .hero-grid {
+      grid-template-columns: 1.6fr 1fr;
+    }
+  }
+
+  .eyebrow {
+    color: var(--color-accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-head h2 {
+    margin: 0;
+  }
+
+  .callout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: flex-start;
+    padding: 1.75rem;
+  }
+
+  .callout > :global(.icon) {
+    color: var(--color-primary);
+  }
+
+  .callout > div {
+    flex: 1 1 16rem;
+  }
+
+  .callout h2 {
+    margin-top: 0;
   }
 </style>

@@ -1,0 +1,131 @@
+---
+import { NAV, SITE } from "../config";
+import { url } from "../lib/utils";
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(url(href));
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a class="brand" href={url("/")}>
+      <!-- Club logo placeholder: set SITE.logo in src/config.ts -->
+      <img src={url(SITE.logo.src)} alt="" width="40" height="40" />
+      <span>{SITE.shortName}</span>
+      <span class="sr-only">: {SITE.name} home</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="join" href={url("/join/")} aria-current={isActive("/join/") ? "page" : undefined}>
+            Join
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-text);
+    font-weight: 800;
+    font-size: 1.2rem;
+    text-decoration: none;
+  }
+
+  .brand img {
+    width: 40px;
+    height: 40px;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.5rem;
+    color: var(--color-text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    background: var(--color-surface);
+    color: var(--color-primary);
+  }
+
+  nav a[aria-current="page"] {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
+
+  nav a.join {
+    margin-left: 0.25rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+  }
+
+  nav a.join:hover {
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary);
+  }
+
+  @media (max-width: 40rem) {
+    nav {
+      width: 100%;
+    }
+
+    ul {
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    nav a {
+      padding: 0.45rem 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    nav a.join {
+      margin-left: 0;
+      padding-inline: 0.75rem;
+    }
+  }
+</style>

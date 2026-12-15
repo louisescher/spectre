@@ -1,0 +1,129 @@
+---
+import { Image } from "astro:assets";
+import { render, type CollectionEntry } from "astro:content";
+import Icon from "./Icon.astro";
+
+interface Props {
+  officer: CollectionEntry<"officers">;
+}
+
+const { officer } = Astro.props;
+const { name, role, major, email, linkedin, github, photo, photoAlt } = officer.data;
+const { Content } = await render(officer);
+const initials = name
+  .split(/\s+/)
+  .filter((w) => /^[A-Za-z]/.test(w))
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join("")
+  .toUpperCase();
+---
+
+<article class="card officer">
+  {
+    photo ? (
+      <Image src={photo} alt={photoAlt ?? `Photo of ${name}`} width={240} height={240} class="photo" />
+    ) : (
+      <div class="photo placeholder" aria-hidden="true">
+        {initials}
+      </div>
+    )
+  }
+  <div>
+    <h2 class="name">{name}</h2>
+    <p class="role">{role}</p>
+    {major && <p class="muted major">{major}</p>}
+    <div class="bio"><Content /></div>
+    {
+      (email || linkedin || github) && (
+        <ul class="contact" aria-label={`Contact ${name}`}>
+          {email && (
+            <li>
+              <a href={`mailto:${email}`}>
+                <Icon name="mail" size={18} />
+                <span>Email</span>
+              </a>
+            </li>
+          )}
+          {linkedin && (
+            <li>
+              <a href={linkedin}>
+                <Icon name="linkedin" size={18} />
+                <span>LinkedIn</span>
+              </a>
+            </li>
+          )}
+          {github && (
+            <li>
+              <a href={github}>
+                <Icon name="github" size={18} />
+                <span>GitHub</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .officer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    border: 2px dashed var(--color-accent);
+    font-size: 2.25rem;
+    font-weight: 700;
+  }
+
+  .name {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  .role {
+    color: var(--color-primary);
+    font-weight: 600;
+    margin: 0.1rem 0 0.25rem;
+  }
+
+  .major {
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .bio :global(p) {
+    margin-bottom: 0.5rem;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+  }
+
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+</style>

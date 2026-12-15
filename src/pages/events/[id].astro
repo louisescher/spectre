@@ -1,0 +1,96 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { SITE } from "../../config";
+import { formatDate, isoDate, url } from "../../lib/utils";
+
+export async function getStaticPaths() {
+  const events = await getCollection("events", ({ data }) => !data.draft);
+  return events.map((event) => ({ params: { id: event.id }, props: { event } }));
+}
+
+const { event } = Astro.props;
+const { title, date, time, location, description, series, slides, recording, link } = event.data;
+const { Content } = await render(event);
+
+// Lets Google show this event in search results.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: title,
+  description,
+  startDate: isoDate(date),
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  eventStatus: "https://schema.org/EventScheduled",
+  isAccessibleForFree: true,
+  location: {
+    "@type": "Place",
+    name: location,
+    address: "Brigham Young University, Provo, UT",
+  },
+  organizer: { "@type": "Organization", name: SITE.name, url: Astro.site?.href },
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <article class="container narrow">
+    <header class="page-header">
+      <p><a href={url("/events/")}>← All events</a></p>
+      {series && <p><span class="tag">{series}</span></p>}
+      <h1>{title}</h1>
+      <ul class="facts">
+        <li>
+          <Icon name="calendar" />
+          <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        </li>
+        {
+          time && (
+            <li>
+              <Icon name="clock" />
+              {time}
+            </li>
+          )
+        }
+        <li><Icon name="pin" />{location}</li>
+      </ul>
+      <p class="lead">{description}</p>
+      {
+        (slides || recording || link) && (
+          <div class="button-row">
+            {link && (
+              <a class="button" href={link}>
+                {link.startsWith("https://discord.com/events/") ? "View on Discord" : "Event link"}
+              </a>
+            )}
+            {slides && <a class="button secondary" href={slides}>Slides</a>}
+            {recording && <a class="button secondary" href={recording}>Recording</a>}
+          </div>
+        )
+      }
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .facts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+
+  .facts li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .facts :global(.icon) {
+    color: var(--color-primary);
+  }
+</style>

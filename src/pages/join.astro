@@ -1,0 +1,105 @@
+---
+import { getEntry, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import MeetingInfo from "../components/MeetingInfo.astro";
+import Icon from "../components/Icon.astro";
+import { SITE } from "../config";
+
+// The FAQ text lives in src/content/pages/faq.md
+const faq = await getEntry("pages", "faq");
+const Faq = faq ? (await render(faq)).Content : null;
+---
+
+<BaseLayout
+  title="Join"
+  description="How to join the BYU Cybersecurity Student Association: join our Discord, sign up on BYU Clubs, and come to a meeting. Meetings are free and open to all majors."
+>
+  <div class="container narrow">
+    <header class="page-header">
+      <h1>Join BYU CSA</h1>
+      <p class="lead">
+        No application, no experience needed, and meetings are free. Whatever your major, three steps and
+        you're in.
+      </p>
+    </header>
+
+    <ol class="steps">
+      <li class="card">
+        <h2>Join our Discord</h2>
+        <p>Announcements, event reminders, CTF teams and help channels all live here.</p>
+        <a class="button large" href={SITE.links.discord}><Icon name="discord" /> Join the Discord</a>
+      </li>
+      <li class="card">
+        <h2>Sign up on BYU Clubs</h2>
+        <p>Register as a member on BYU's official clubs site, where you'll also find the club's official information.</p>
+        <a class="button large" href={SITE.links.byuClubPage}>Sign up on BYU Clubs</a>
+      </li>
+      <li class="card">
+        <h2>Show up to a meeting</h2>
+        <p>Just walk in. Bring a laptop if you have one; you don't need one to take part.</p>
+        <MeetingInfo />
+      </li>
+    </ol>
+
+    {
+      Faq && (
+        <section class="section prose faq" aria-labelledby="faq">
+          <h2 id="faq">New here? Questions we hear a lot</h2>
+          <Faq />
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .steps {
+    list-style: none;
+    counter-reset: step;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 4.25rem;
+  }
+
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 1.25rem;
+    top: 1.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+  }
+
+  .steps h2 {
+    margin-top: 0.15rem;
+    font-size: 1.3rem;
+  }
+
+  .steps :global(.meeting) {
+    background: var(--color-bg);
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 30rem) {
+    .steps > li {
+      padding-left: 1.25rem;
+      padding-top: 4rem;
+    }
+  }
+
+  .faq :global(h3) {
+    margin-top: 1.75rem;
+  }
+</style>

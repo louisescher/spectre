@@ -1,0 +1,98 @@
+---
+import Icon from "./Icon.astro";
+import { SITE } from "../config";
+import { url } from "../lib/utils";
+
+const socials = [
+  { label: "Discord", href: SITE.links.discord, icon: "discord" },
+  { label: "Instagram", href: SITE.links.instagram, icon: "instagram" },
+  { label: "GitHub", href: SITE.links.github, icon: "github" },
+  { label: "Email", href: `mailto:${SITE.email}`, icon: "mail" },
+] as const;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <div>
+      <p class="name">{SITE.name}</p>
+      <p class="muted">
+        A student club at Brigham Young University.<br />
+        <a href={SITE.links.byuClubPage}>Our official BYU club page</a>
+      </p>
+    </div>
+    <ul class="socials" aria-label="Social links">
+      {
+        socials.map((s) => (
+          <li>
+            <a href={s.href}>
+              <Icon name={s.icon} />
+              <span>{s.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="container bottom muted">
+    <p>
+      © {year} {SITE.shortName}. No trackers, no cookies.{" "}
+      {SITE.showCheckups && (
+        <><a href={url("/checkups/")}>Free security checkups for BYU clubs</a>.</>
+      )}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 3rem;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    font-size: 0.95rem;
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 2rem 1rem;
+  }
+
+  .name {
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .socials a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .bottom {
+    padding-bottom: 1.5rem;
+  }
+
+  .bottom p {
+    margin: 0;
+  }
+</style>
